@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 0.1 GLOBAL HELPERS
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // -------------------------------------------------------------------------
+    // 1. USER RULES
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // Create user: require strict schema. document ID should be the username.
+      allow create: if isValidId(userId) && 
+                       isValidUser(incoming()) && 
+                       userId == incoming().username;
+      
+      // Get user: needed for "login" simulation. 
+      // This is less secure than Firebase Auth but respects the "no encrypt/plain password" request.
+      allow get: if true;
+      
+      // Do not allow listing all users.
+      allow list: if false;
+    }
+
+    function isValidUser(data) {
+      return data.username is string && data.username.size() >= 3 && data.username.size() <= 32 &&
+             data.password is string && data.password.size() >= 3 && data.password.size() <= 64 &&
+             data.createdAt is timestamp &&
+             data.keys().hasAll(['username', 'password', 'createdAt']) &&
+             data.keys().size() == 3;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. POST RULES
+    // -------------------------------------------------------------------------
+    match /posts/{postId} {
+      // Create post: require strict schema.
+      allow create: if isValidId(postId) && isValidPost(incoming());
+      
+      // Publicly readable.
+      allow read: if true;
+      
+      // Update post: preserve metadata, only allow content changes.
+      allow update: if isValidPost(incoming()) && 
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content']);
+    }
+
+    function isValidPost(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 10000 &&
+             data.creatorId is string && data.creatorId.size() > 0 &&
+             data.creatorName is string && data.creatorName.size() > 0 &&
+             data.createdAt is timestamp &&
+             data.keys().hasAll(['title', 'content', 'creatorId', 'creatorName', 'createdAt']) &&
+             data.keys().size() == 5;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. COMMENT RULES
+    // -------------------------------------------------------------------------
+    match /comments/{commentId} {
+      // Create comment: require strict schema.
+      allow create: if isValidId(commentId) && isValidComment(incoming());
+      
+      // Publicly readable.
+      allow read: if true;
+    }
+
+    function isValidComment(data) {
+      return data.postId is string && data.postId.size() > 0 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 5000 &&
+             data.creatorId is string && data.creatorId.size() > 0 &&
+             data.creatorName is string && data.creatorName.size() > 0 &&
+             data.createdAt is timestamp &&
+             data.keys().hasAll(['postId', 'content', 'creatorId', 'creatorName', 'createdAt']) &&
+             data.keys().size() == 5;
+    }
+  }
+}

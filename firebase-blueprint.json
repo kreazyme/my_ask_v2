@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the Q&A platform.",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "description": "Unique username." },
+        "password": { "type": "string", "description": "Plain text password (as requested)." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "password", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A question or topic posted by a user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Post title." },
+        "content": { "type": "string", "description": "Post content." },
+        "creatorId": { "type": "string", "description": "ID of the user who created the post." },
+        "creatorName": { "type": "string", "description": "Username of the creator." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "creatorId", "creatorName", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A reply to a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "ID of the parent post." },
+        "content": { "type": "string", "description": "Comment content." },
+        "creatorId": { "type": "string", "description": "ID of the user who created the comment." },
+        "creatorName": { "type": "string", "description": "Username of the creator." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "content", "creatorId", "creatorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of users."
+    },
+    "/posts/{postId}": {
+      "schema": "Post",
+      "description": "Collection of posts."
+    },
+    "/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Collection of comments."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Neobrutalist Q&A",
+  "description": "A minimal, high-contrast Q&A platform built with a Neobrutalist aesthetic, featuring simple auth, posts, and nested replies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
