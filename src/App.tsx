@@ -52,11 +52,17 @@ const BrutalTextarea = ({ ...props }: any) => (
   />
 );
 
-const BrutalCard = ({ children, className = '' }: any) => (
-  <div className={`p-6 border-4 border-black bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] ${className}`}>
-    {children}
-  </div>
-);
+const BrutalCard = ({ children, className = '' }: any) => {
+  const normalizedClassName = typeof className === 'string' ? className : '';
+  const hasBackgroundClass = normalizedClassName.split(/\s+/).some((token: string) => token.startsWith('bg-'));
+  const defaultBackgroundClass = hasBackgroundClass ? '' : 'bg-white';
+
+  return (
+    <div className={`p-6 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] ${defaultBackgroundClass} ${normalizedClassName}`}>
+      {children}
+    </div>
+  );
+};
 
 // --- APP ---
 
