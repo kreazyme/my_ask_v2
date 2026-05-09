@@ -53,7 +53,7 @@ const BrutalTextarea = ({ ...props }: any) => (
 );
 
 const BrutalCard = ({ children, className = '' }: any) => {
-  const hasBackgroundClass = /\bbg-[^\s]+\b/.test(className);
+  const hasBackgroundClass = className.split(/\s+/).some((token: string) => token.startsWith('bg-'));
   const defaultBackgroundClass = hasBackgroundClass ? '' : 'bg-white';
 
   return (
